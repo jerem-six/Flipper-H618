@@ -1,0 +1,9 @@
+G31 index ring enabled
+native uv 46
+TEV u16 46
+native uv 48
+TEV u16 48
+native uv 56
+TEV u16 56
+four enabled 487 objects=1
+activated=1

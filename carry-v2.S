@@ -1,0 +1,115 @@
+.text
+.p2align 5
+.hidden forest_four
+.global forest_four
+.type forest_four,%function
+forest_four:
+ ldr w27,[x29,148]
+ ldr w0,[x29,752]
+ cmp w0,44
+ b.le 9f
+ eor w0,w27,#0x80000000
+ lsr w0,w0,20
+ cmp w0,23
+ b.hs 9f
+ ldr w0,[x29,140]
+ cmp w0,w27
+ b.lo 9f
+ sub w0,w0,w27
+ tst w0,7
+ b.ne 9f
+ cmp w0,256,lsl #12
+ b.hi 9f
+ cmp w0,32
+ b.lo 9f
+ ldr d5,[x29,640]
+ ldr d6,[x29,656]
+ ldr d7,[x29,608]
+ // Only narrow exact binary32 camera values.
+ fcvt s0,d5
+ fcvt s1,d6
+ fcvt d2,s0
+ fcvt d3,s1
+ fcmp d2,d5
+ b.ne 9f
+ fcmp d3,d6
+ b.ne 9f
+ dup v5.4s,v0.s[0]
+ dup v6.4s,v1.s[0]
+ movi v12.4s,#1
+ ldr w24,[x29,752]
+ ldp w25,w26,[x29,140]
+1:
+ add x0,x28,w27,uxtw
+ ld2 {v8.4s,v9.4s},[x0]
+ rev32 v8.16b,v8.16b
+ rev32 v9.16b,v9.16b
+ shl v0.4s,v8.4s,1
+ shl v1.4s,v9.4s,1
+ ushr v0.4s,v0.4s,24
+ ushr v1.4s,v1.4s,24
+ sub v0.4s,v0.4s,v12.4s
+ sub v1.4s,v1.4s,v12.4s
+ umax v0.4s,v0.4s,v1.4s
+ umaxv s0,v0.4s
+ fmov w0,s0
+ cmp w0,254
+ b.hs 7f
+ fsub v0.4s,v5.4s,v9.4s
+ fsub v1.4s,v6.4s,v8.4s
+ fmul v8.4s,v0.4s,v0.4s
+ mov v10.16b,v8.16b
+ fmla v10.4s,v1.4s,v1.4s
+ fminv s3,v10.4s
+ fcvt d3,s3
+ fcmp d3,d7
+ b.le 7f
+ mov v11.16b,v10.16b
+ mov v4.16b,v8.16b
+ add w27,w27,32
+ add w26,w26,16
+ sub w24,w24,48
+ cmp w24,44
+ b.le 8f
+ sub w0,w25,w27
+ cmp w0,32
+ b.hs 1b
+8:
+ sub w27,w27,8
+ sub w26,w26,4
+ add w24,w24,4
+ dup s9,v11.s[3]
+ dup s8,v4.s[3]
+ fcvt d9,s9
+ fcvt d8,s8
+ stp w26,w27,[x29,144]
+ stp d9,d9,[x29,160]
+ stp d8,d8,[x29,352]
+ str w24,[x29,752]
+ mov x27,1
+ str x27,[x29,672]
+ add x1,x1,184
+ cmp w24,0
+ br x1
+7:
+ ldr w0,[x29,148]
+ cmp w0,w27
+ b.eq 9f
+ dup s9,v11.s[3]
+ dup s8,v4.s[3]
+ fcvt d9,s9
+ fcvt d8,s8
+ stp w26,w27,[x29,144]
+ stp d9,d9,[x29,160]
+ stp d8,d8,[x29,352]
+ str w24,[x29,752]
+ sub x25,x27,x25
+ str x25,[x29,672]
+9:
+ add w0,w27,4
+ ldr s8,[x28,x0]
+ rev32 v8.8b,v8.8b
+ add x0,x1,20
+ mov w1,w27
+ br x0
+.size forest_four,.-forest_four
